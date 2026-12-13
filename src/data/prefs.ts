@@ -12,6 +12,7 @@ import { db } from '../firebase';
 export interface Prefs {
   uiLang: string | null;
   motherLang: string | null;
+  targetLang: string | null;
 }
 
 function prefsRef(uid: string) {
@@ -28,7 +29,10 @@ export function subscribePrefs(
     prefsRef(uid),
     (snap) => {
       const data = snap.data() as Partial<Prefs> | undefined;
-      onChange({ uiLang: data?.uiLang ?? null, motherLang: data?.motherLang ?? null });
+      onChange({
+        uiLang: data?.uiLang ?? null, motherLang: data?.motherLang ?? null,
+        targetLang: data?.targetLang ?? null,
+      });
     },
     (err) => {
       console.error('[emendo] prefs subscription failed:', err);
@@ -49,4 +53,14 @@ export function saveUiLang(uid: string, uiLang: string): Promise<void> {
 /** The login-screen choice: it's your language, so it sets both. */
 export function saveMotherLang(uid: string, motherLang: string): Promise<void> {
   return savePrefs(uid, { motherLang, uiLang: motherLang });
+}
+
+/** The welcome-screen choices: what you want to improve, and what you speak. */
+export function saveLanguages(
+  uid: string,
+  targetLang: string,
+  motherLang: string,
+  uiLang?: string,
+): Promise<void> {
+  return savePrefs(uid, { targetLang, motherLang, ...(uiLang ? { uiLang } : {}) });
 }

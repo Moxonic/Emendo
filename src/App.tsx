@@ -1,12 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from './auth/AuthContext';
 import { I18nProvider } from './i18n';
-import { guessUiLang } from './i18n/config';
 import { translate } from './i18n/messages';
-import { subscribePrefs, saveUiLang, saveMotherLang, type Prefs } from './data/prefs';
+import { subscribePrefs, saveUiLang, saveLanguages, type Prefs } from './data/prefs';
 import Shell from './components/Shell';
 import Login from './components/Login';
+import PickLang from './components/PickLang';
 import LangGate from './components/LangGate';
 import Spinner from './components/Spinner';
 import Home from './screens/Home';
@@ -28,35 +28,35 @@ function Frame({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   const { user, loading } = useAuth();
-  // Before sign-in there is no account to read a preference from, so the menu
-  // language lives here: guessed from the browser, overridable with the flags on
-  // the login screen.
-  const [preLang, setPreLang] = useState(guessUiLang);
-  const [langChosen, setLangChosen] = useState(false);
+  // Before sign-in there is no account to read a preference from, so the welcome
+  // choices live here: the language to improve, then your native language (which
+  // also seeds the menu language). Both are saved to the account after sign-in.
+  const [targetLang, setTargetLang] = useState<string | null>(null);
+  const [nativeLang, setNativeLang] = useState<string | null>(null);
+  // English until you've said which language you speak.
+  const preLang = nativeLang ?? 'en';
   const [prefs, setPrefs] = useState<Prefs | undefined>(undefined);
   const [savingLang, setSavingLang] = useState(false);
-
-  const pickLang = useCallback((code: string) => {
-    setPreLang(code);
-    setLangChosen(true);
-  }, []);
+  const savedWelcome = useRef(false);
 
   useEffect(() => {
     if (!user) {
       setPrefs(undefined);
+      savedWelcome.current = false;
       return;
     }
     return subscribePrefs(user.uid, setPrefs);
   }, [user]);
 
-  // Picked a flag before signing in? That's your language: it becomes both the
-  // mother tongue and the menu language, and the language gate is skipped.
+  // Finished the welcome screens before signing in? Persist both choices once.
+  // The menu language is only seeded if the account has none yet.
   useEffect(() => {
-    if (!user || !prefs || prefs.uiLang || !langChosen) return;
-    saveMotherLang(user.uid, preLang).catch((e) =>
-      console.error('[emendo] saving your language failed', e),
+    if (!user || !prefs || !targetLang || !nativeLang || savedWelcome.current) return;
+    savedWelcome.current = true;
+    saveLanguages(user.uid, targetLang, nativeLang, prefs.uiLang ? undefined : nativeLang).catch(
+      (e) => console.error('[emendo] saving your languages failed', e),
     );
-  }, [user, prefs, langChosen, preLang]);
+  }, [user, prefs, targetLang, nativeLang]);
 
   const loadingView = (
     <I18nProvider lang={preLang}>
@@ -74,7 +74,20 @@ export default function App() {
     return (
       <I18nProvider lang={preLang}>
         <Frame>
-          <Login lang={preLang} onPickLang={pickLang} />
+          {!targetLang ? (
+            <PickLang key="target" question="welcome.target" preselect="nb" onPick={setTargetLang} />
+          ) : !nativeLang ? (
+            <PickLang
+              key="native"
+              question="welcome.native"
+              preselect="en"
+              exclude={targetLang}
+              onPick={setNativeLang}
+              onBack={() => setTargetLang(null)}
+            />
+          ) : (
+            <Login onBack={() => setNativeLang(null)} />
+          )}
         </Frame>
       </I18nProvider>
     );
@@ -84,7 +97,7 @@ export default function App() {
 
   // First sign-in and no language chosen on the way in: ask.
   if (!prefs.uiLang) {
-    if (langChosen) return loadingView; // the effect above is persisting it
+    if (targetLang && nativeLang) return loadingView; // the effect above is persisting it
     return (
       <I18nProvider lang={preLang}>
         <Frame>

@@ -4,7 +4,6 @@ import { useAuth } from '../auth/AuthContext';
 import { useI18n, tEn } from '../i18n';
 import { createWriting, getWriting } from '../data/writings';
 import { subscribePrefs, type Prefs } from '../data/prefs';
-import { MOTHER_LANGS, TARGET_LANGS } from '../lib/lang';
 import { PROMPTS, getPrompt, localized, type Prompt } from '../content/prompts';
 
 const OWN = '__own__';
@@ -16,10 +15,12 @@ export default function NewWriting() {
   const [params] = useSearchParams();
   const attemptOf = params.get('attemptOf') ?? undefined;
 
+  // Writing language and mother tongue come from the choice made at login.
   const [targetLang, setTargetLang] = useState('nb');
   const [motherLang, setMotherLang] = useState(lang);
   const [prefs, setPrefs] = useState<Prefs | null>(null);
   const motherPicked = useRef(false);
+  const titleEdited = useRef(false);
   const [title, setTitle] = useState('');
   const [promptChoice, setPromptChoice] = useState<string>(OWN);
   const [ownPrompt, setOwnPrompt] = useState('');
@@ -35,6 +36,7 @@ export default function NewWriting() {
   useEffect(() => {
     if (attemptOf || motherPicked.current || !prefs?.motherLang) return;
     setMotherLang(prefs.motherLang);
+    if (prefs.targetLang) setTargetLang(prefs.targetLang);
   }, [prefs, attemptOf]);
 
   const selectedPrompt: Prompt | undefined = useMemo(
@@ -51,6 +53,7 @@ export default function NewWriting() {
       motherPicked.current = true;
       setMotherLang(w.motherLang);
       setTargetLang(w.targetLang);
+      titleEdited.current = true;
       setTitle(w.title);
       if (w.promptId && getPrompt(w.promptId)) {
         setPromptChoice(w.promptId);
@@ -72,6 +75,17 @@ export default function NewWriting() {
       : selectedPrompt
         ? localized(selectedPrompt.text, targetLang)
         : '';
+  // The title follows the topic until the writer types their own.
+  const suggestedTitle =
+    promptChoice === OWN
+      ? ownPrompt.trim().split(/\s+/).slice(0, 6).join(' ').replace(/[.,:;!?]+$/, '')
+      : selectedPrompt
+        ? localized(selectedPrompt.title, targetLang)
+        : '';
+  useEffect(() => {
+    if (!titleEdited.current) setTitle(suggestedTitle);
+  }, [suggestedTitle]);
+
   // Your own task is free-form: the text is optional, so a title is enough to
   // start. A built-in task always has text, so it only needs the title too.
   const canStart = Boolean(title.trim()) && (promptChoice === OWN || Boolean(promptText));
@@ -102,50 +116,6 @@ export default function NewWriting() {
       <h2 className="text-lg font-semibold text-slate-700">
         {attemptOf ? t('new.titleRetry') : t('new.title')}
       </h2>
-
-      <label className="flex flex-col gap-1 text-sm text-slate-600">
-        {t('new.targetLang')}
-        <select
-          value={targetLang}
-          onChange={(e) => setTargetLang(e.target.value)}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2"
-        >
-          {TARGET_LANGS.map((l) => (
-            <option key={l.code} value={l.code} disabled={!l.available}>
-              {l.label}
-              {l.available ? '' : t('new.comingSoon')}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <label className="flex flex-col gap-1 text-sm text-slate-600">
-        {t('new.motherLang')}
-        <select
-          value={motherLang}
-          onChange={(e) => {
-            motherPicked.current = true;
-            setMotherLang(e.target.value);
-          }}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2"
-        >
-          {MOTHER_LANGS.map((l) => (
-            <option key={l.code} value={l.code}>
-              {l.label}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <label className="flex flex-col gap-1 text-sm text-slate-600">
-        {t('new.textTitle')}
-        <input
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder={t('new.textTitlePlaceholder')}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2"
-        />
-      </label>
 
       <label className="flex flex-col gap-1 text-sm text-slate-600">
         {t('new.task')}
@@ -193,6 +163,19 @@ export default function NewWriting() {
           )}
         </div>
       )}
+
+      <label className="flex flex-col gap-1 text-sm text-slate-600">
+        {t('new.textTitle')}
+        <input
+          value={title}
+          onChange={(e) => {
+            titleEdited.current = true;
+            setTitle(e.target.value);
+          }}
+          placeholder={t('new.textTitlePlaceholder')}
+          className="rounded-lg border border-slate-300 bg-white px-3 py-2"
+        />
+      </label>
 
       {error && <p className="text-sm text-red-700">{error}</p>}
 

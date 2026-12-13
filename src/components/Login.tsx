@@ -1,9 +1,8 @@
 import { FcGoogle } from 'react-icons/fc';
 import { useAuth } from '../auth/AuthContext';
 import { useT, tEn, type MsgKey } from '../i18n';
-import { UI_LANGS } from '../i18n/config';
+import { FiChevronLeft } from 'react-icons/fi';
 import Wordmark from './Wordmark';
-import Flag from './Flag';
 
 // The pitch follows the flag you pick: having just said which language you
 // speak, being told what the app does in that language is the point. Error
@@ -14,49 +13,22 @@ const STEP_KEYS: [MsgKey, MsgKey][] = [
   ['login.step3.name', 'login.step3.body'],
 ];
 
-export default function Login({
-  lang,
-  onPickLang,
-}: {
-  lang: string;
-  onPickLang: (code: string) => void;
-}) {
+export default function Login({ onBack }: { onBack: () => void }) {
   const { signInWithGoogle, configured, error } = useAuth();
   const t = useT();
 
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center gap-8 bg-slate-50 px-9 py-12 text-center">
+    <div className="relative flex h-full w-full flex-col items-center justify-center gap-8 bg-slate-50 px-9 py-12 text-center">
+      <button
+        onClick={onBack}
+        title={t('common.back')}
+        aria-label={t('common.back')}
+        className="absolute left-3 top-3 p-1.5 text-slate-500 hover:bg-slate-100"
+      >
+        <FiChevronLeft className="h-5 w-5" />
+      </button>
       <div className="flex flex-col items-center gap-4">
         <Wordmark className="text-2xl font-medium uppercase tracking-[0.32em] text-slate-800" />
-
-        {/* Your language, pickable before signing in: it becomes the mother tongue
-            your mistakes get translated into, and seeds the menu language. */}
-        <div className="flex flex-col items-center gap-2">
-          <span className="text-[11px] uppercase tracking-[0.18em] text-slate-400">
-            {t('login.yourLanguage')}
-          </span>
-          <div className="flex items-center gap-4">
-            {UI_LANGS.map((l) => {
-              const active = l.code === lang;
-              return (
-                <button
-                  key={l.code}
-                  onClick={() => onPickLang(l.code)}
-                  title={l.english}
-                  aria-label={l.english}
-                  aria-pressed={active}
-                  className={`border-b-2 pb-1.5 transition ${
-                    active
-                      ? 'border-slate-800 opacity-100'
-                      : 'border-transparent opacity-45 hover:opacity-80'
-                  }`}
-                >
-                  <Flag code={l.code} className="h-[19px] w-[28px] ring-1 ring-slate-300" />
-                </button>
-              );
-            })}
-          </div>
-        </div>
 
         <span className="h-px w-10 bg-slate-300" />
         <p className="max-w-xs text-sm leading-relaxed text-slate-500">{t('login.tagline')}</p>

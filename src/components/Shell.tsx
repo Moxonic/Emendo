@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { FiLogOut, FiChevronLeft, FiFileText } from 'react-icons/fi';
+import { FiLogOut, FiChevronLeft, FiFileText, FiDownload } from 'react-icons/fi';
 import { useAuth } from '../auth/AuthContext';
 import { useI18n } from '../i18n';
 import { UI_LANGS } from '../i18n/config';
 import { saveUiLang } from '../data/prefs';
+import { exportUserData } from '../data/exportData';
 import Wordmark from './Wordmark';
 import Flag from './Flag';
 
@@ -123,6 +124,17 @@ export default function Shell() {
                       );
                     })}
                   </div>
+
+                  <button
+                    onClick={() => {
+                      if (user) exportUserData(user.uid).catch((e) => console.error('[emendo] export failed:', e));
+                      setMenuOpen(false);
+                    }}
+                    className="flex w-full items-center gap-2 px-3 py-2 text-sm text-slate-600 hover:bg-slate-50"
+                  >
+                    <FiDownload className="h-4 w-4" />
+                    {t('shell.export')}
+                  </button>
 
                   <button
                     onClick={signOutUser}

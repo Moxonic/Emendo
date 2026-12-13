@@ -19,6 +19,8 @@ const de: Partial<Record<MsgKey, string>> = {
     'Firebase ist noch nicht eingerichtet. Kopiere .env.example nach .env, trage VITE_FIREBASE_* ein und starte den Dev-Server neu.',
   'login.failed': 'Anmeldung fehlgeschlagen: {message}',
   'login.yourLanguage': 'Deine Sprache',
+  'welcome.target': 'Welche Sprache möchtest du verbessern?',
+  'welcome.native': 'Was ist deine Muttersprache?',
   'login.tagline': 'Bessere dein Schreiben – und merk dir die Korrekturen.',
   'login.step1.name': 'Schreiben',
   'login.step1.body':
@@ -36,7 +38,8 @@ const de: Partial<Record<MsgKey, string>> = {
 
   'shell.myTexts': 'Meine Texte',
   'shell.signOut': 'Abmelden',
-  'shell.language': 'Sprache',
+  'shell.export': 'Meine Daten herunterladen',
+  'shell.language': 'Benutzersprache',
   'shell.home': 'Startseite',
 
   'home.heading': 'Was möchtest du tun?',
@@ -47,14 +50,11 @@ const de: Partial<Record<MsgKey, string>> = {
   'home.review.ready_other': '{count} Texte bereit zur Wiederholung',
   'home.review.locked': 'Verfügbar, sobald ein Text korrigiert wurde',
 
-  'new.title': 'Neuer Text',
+  'new.title': 'Los geht’s',
   'new.titleRetry': 'Aufgabe erneut versuchen',
-  'new.targetLang': 'Schreibsprache',
-  'new.comingSoon': ' (bald verfügbar)',
-  'new.motherLang': 'Muttersprache (Fehler werden dorthin übersetzt)',
   'new.textTitle': 'Titel',
   'new.textTitlePlaceholder': 'z. B. „E-Mail über den Umzug“',
-  'new.task': 'Aufgabe',
+  'new.task': 'Thema',
   'new.taskEmail': 'E-Mail',
   'new.taskEssay': 'Erörterungstext',
   'new.ownTask': 'Eigene Aufgabe schreiben…',
