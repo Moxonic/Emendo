@@ -25,7 +25,7 @@ export default function Home() {
 
       <Link
         to="/new"
-        className="flex w-full max-w-sm items-center gap-4 rounded-2xl bg-slate-800 px-5 py-5 text-white shadow-lg transition active:scale-[0.98] hover:bg-slate-700"
+        className="flex w-full max-w-sm items-center gap-4 bg-slate-800 px-5 py-5 text-white transition active:scale-[0.98] hover:bg-slate-700"
       >
         <FiEdit3 className="h-7 w-7 shrink-0" />
         <span>
@@ -38,7 +38,7 @@ export default function Home() {
         to={canReview ? '/texts' : '#'}
         aria-disabled={!canReview}
         onClick={(e) => !canReview && e.preventDefault()}
-        className={`flex w-full max-w-sm items-center gap-4 rounded-2xl px-5 py-5 shadow-lg transition ${
+        className={`flex w-full max-w-sm items-center gap-4 px-5 py-5 transition ${
           canReview
             ? 'bg-white text-slate-800 active:scale-[0.98] hover:bg-slate-50 ring-1 ring-slate-200'
             : 'cursor-not-allowed bg-white/60 text-slate-400 ring-1 ring-slate-200'

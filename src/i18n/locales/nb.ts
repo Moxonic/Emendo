@@ -116,7 +116,6 @@ const nb = {
   'texts.reviewMistakes': 'Repeter feil',
   'texts.keepWriting': 'Fortsett å skrive',
   'texts.follow': 'Følg med',
-  'texts.tryAgain': 'Prøv på nytt',
   'texts.delete': 'Slett',
   'texts.deleteConfirm': 'Slette denne teksten?',
 

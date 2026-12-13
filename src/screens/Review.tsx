@@ -140,7 +140,7 @@ export default function Review() {
         </p>
         <button
           onClick={() => build(true)}
-          className="mt-2 rounded-none bg-slate-800 px-6 py-2.5 font-medium text-white shadow-lg hover:bg-slate-700"
+          className="mt-2 rounded-none bg-slate-800 px-6 py-2.5 font-medium text-white hover:bg-slate-700"
         >
           {t('review.goAgain')}
         </button>
@@ -249,7 +249,7 @@ export default function Review() {
             onChange={(e) => setTyped(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && checkTyped()}
             placeholder={t('review.writePlaceholder')}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+            className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
             autoFocus
           />
           {checked === null ? (

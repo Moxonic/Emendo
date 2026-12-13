@@ -12,8 +12,8 @@ interface I18nValue {
 
 const I18nContext = createContext<I18nValue>({
   lang: DEFAULT_UI_LANG,
-  t: (k) => k,
-  tp: (k) => k,
+  t: (k, vars) => translate(DEFAULT_UI_LANG, k, vars),
+  tp: (k, n, vars) => translatePlural(DEFAULT_UI_LANG, k, n, vars),
 });
 
 export function I18nProvider({ lang, children }: { lang: string; children: ReactNode }) {

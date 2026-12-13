@@ -114,7 +114,6 @@ const en: Record<MsgKey, string> = {
   'texts.reviewMistakes': 'Review mistakes',
   'texts.keepWriting': 'Keep writing',
   'texts.follow': 'Follow along',
-  'texts.tryAgain': 'Try again',
   'texts.delete': 'Delete',
   'texts.deleteConfirm': 'Delete this text?',
 

@@ -52,12 +52,31 @@ export default function Editor() {
     setSaved('saving');
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(async () => {
-      if (user) {
+      if (!user) return;
+      try {
         await saveDraft(user.uid, id, v);
         setSaved('saved');
+      } catch (e) {
+        console.error('[emendo] autosave failed', e);
+        setSaved(null);
       }
     }, AUTOSAVE_MS);
   }
+
+  // Leaving within the autosave delay must not lose the last words.
+  const latest = useRef({ text: '', dirty: false });
+  latest.current = { text, dirty: saved === 'saving' };
+  useEffect(
+    () => () => {
+      window.clearTimeout(timer.current);
+      if (user && latest.current.dirty) {
+        saveDraft(user.uid, id, latest.current.text).catch((e) =>
+          console.error('[emendo] final save failed', e),
+        );
+      }
+    },
+    [user, id],
+  );
 
   async function submit() {
     if (!user || !writing || countWords(text) < 20) return;

@@ -115,7 +115,6 @@ const es: Partial<Record<MsgKey, string>> = {
   'texts.reviewMistakes': 'Repasar errores',
   'texts.keepWriting': 'Seguir escribiendo',
   'texts.follow': 'Seguir',
-  'texts.tryAgain': 'Intentar de nuevo',
   'texts.delete': 'Eliminar',
   'texts.deleteConfirm': '¿Eliminar este texto?',
 

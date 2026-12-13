@@ -122,7 +122,7 @@ export default function NewWriting() {
         <select
           value={promptChoice}
           onChange={(e) => setPromptChoice(e.target.value)}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2"
+          className="rounded-none border border-slate-300 bg-white px-3 py-2"
         >
           <optgroup label={t('new.taskEmail')}>
             {PROMPTS.filter((p) => p.kind === 'epost').map((p) => (
@@ -148,10 +148,10 @@ export default function NewWriting() {
           onChange={(e) => setOwnPrompt(e.target.value)}
           placeholder={t('new.ownTaskPlaceholder')}
           rows={3}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+          className="rounded-none border border-slate-300 bg-white px-3 py-2 text-sm"
         />
       ) : (
-        <div className="rounded-lg bg-white p-3 text-sm text-slate-600 ring-1 ring-slate-200">
+        <div className="border border-slate-200 bg-white p-3 text-sm text-slate-600">
           <p>{selectedPrompt && localized(selectedPrompt.text, targetLang)}</p>
           {selectedPrompt && (
             <p className="mt-2 text-xs text-slate-400">
@@ -173,7 +173,7 @@ export default function NewWriting() {
             setTitle(e.target.value);
           }}
           placeholder={t('new.textTitlePlaceholder')}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2"
+          className="rounded-none border border-slate-300 bg-white px-3 py-2"
         />
       </label>
 
@@ -182,7 +182,7 @@ export default function NewWriting() {
       <button
         onClick={start}
         disabled={!canStart || busy}
-        className="rounded-none bg-slate-800 px-6 py-3 font-medium text-white shadow-lg transition active:scale-95 hover:bg-slate-700 disabled:opacity-50"
+        className="rounded-none bg-slate-800 px-6 py-3 font-medium text-white transition active:scale-95 hover:bg-slate-700 disabled:opacity-50"
       >
         {busy ? t('new.creating') : t('new.start')}
       </button>

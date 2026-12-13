@@ -107,7 +107,10 @@ export default function Shell() {
                         <button
                           key={l.code}
                           onClick={() => {
-                            if (user) saveUiLang(user.uid, l.code);
+                            if (user)
+                              saveUiLang(user.uid, l.code).catch((e) =>
+                                console.error('[emendo] changing the language failed:', e),
+                              );
                             setMenuOpen(false);
                           }}
                           aria-pressed={active}

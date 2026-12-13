@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { FiTrash2 } from 'react-icons/fi';
 import { useAuth } from '../auth/AuthContext';
 import { useI18n, type MsgKey } from '../i18n';
@@ -32,7 +32,6 @@ const STATUS_KEY: Record<Writing['status'], MsgKey> = {
 export default function TextsList() {
   const { user } = useAuth();
   const { lang, t, tp } = useI18n();
-  const nav = useNavigate();
   const [writings, setWritings] = useState<Writing[] | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -81,7 +80,7 @@ export default function TextsList() {
     <div className="flex flex-col gap-2 p-4">
       <h2 className="px-1 text-lg font-semibold text-slate-700">{t('texts.heading')}</h2>
       {writings.map((w) => (
-        <div key={w.id} className="rounded-xl bg-white p-3 shadow-sm ring-1 ring-slate-200">
+        <div key={w.id} className="border border-slate-200 bg-white p-3">
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <p className="truncate font-medium text-slate-700">{w.title}</p>
@@ -152,12 +151,6 @@ export default function TextsList() {
                   {t('texts.follow')}
                 </Link>
               )}
-              <button
-                onClick={() => nav(`/new?attemptOf=${w.id}`)}
-                className="rounded-none bg-slate-100 px-3 py-1 text-slate-600 hover:bg-slate-200"
-              >
-                {t('texts.tryAgain')}
-              </button>
             </div>
           )}
         </div>

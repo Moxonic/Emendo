@@ -21,10 +21,24 @@ function interpolate(tpl: string, vars?: Vars): string {
   return tpl.replace(/\{(\w+)\}/g, (_, k) => (k in vars ? String(vars[k]) : `{${k}}`));
 }
 
+/** 'results.reviewN_other' -> 'Review N' — only ever a last resort. */
+function humanize(key: string): string {
+  const last = key.split('.').pop() ?? key;
+  const words = last
+    .replace(/_(one|other)$/, '')
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .toLowerCase();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 /** Resolve one key for a language, falling back to English then the key itself. */
 export function translate(lang: string, key: MsgKey, vars?: Vars): string {
-  const raw =
-    MESSAGES[lang]?.[key] ?? MESSAGES[FALLBACK_LANG]?.[key] ?? MESSAGES.nb[key] ?? key;
+  const raw = MESSAGES[lang]?.[key] ?? MESSAGES[FALLBACK_LANG]?.[key] ?? MESSAGES.nb[key];
+  if (raw === undefined) {
+    // Never show "results.reviewN" to a user: log it, and show a readable stand-in.
+    console.warn(`[emendo] missing translation: ${key}`);
+    return humanize(key);
+  }
   return interpolate(raw, vars);
 }
 
