@@ -6,6 +6,7 @@ import { useI18n } from '../i18n';
 import { UI_LANGS } from '../i18n/config';
 import { saveUiLang } from '../data/prefs';
 import { exportUserData } from '../data/exportData';
+import ReminderMenu from './ReminderMenu';
 import Wordmark from './Wordmark';
 import Flag from './Flag';
 
@@ -160,6 +161,7 @@ export default function Shell() {
             >
               <FiFolder className="h-5 w-5" />
             </Link>
+            <ReminderMenu />
           </div>
         </nav>
 

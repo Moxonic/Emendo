@@ -127,6 +127,7 @@ export default function App() {
             <Route path="/write/:id" element={<Editor />} />
             <Route path="/results/:id" element={<Results />} />
             <Route path="/texts" element={<TextsList />} />
+            <Route path="/review" element={<Review />} />
             <Route path="/review/:writingId" element={<Review />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>

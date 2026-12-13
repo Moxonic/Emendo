@@ -43,6 +43,22 @@ export function subscribeMistakesForWriting(
   );
 }
 
+/** Every card across all texts — for a mini review. */
+export function subscribeAllMistakes(
+  uid: string,
+  onChange: (list: Mistake[]) => void,
+  onError?: (e: Error) => void,
+): () => void {
+  return onSnapshot(
+    mistakesCol(uid),
+    (snap) => onChange(snap.docs.map((d) => toMistake(d.id, d.data()))),
+    (err) => {
+      console.error('[emendo] mistakes subscription failed:', err);
+      onError?.(err);
+    },
+  );
+}
+
 export async function recordReview(
   uid: string,
   mistake: Mistake,

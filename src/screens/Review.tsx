@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { AiOutlineCheck, AiOutlineClose } from 'react-icons/ai';
 import { useAuth } from '../auth/AuthContext';
 import { useI18n } from '../i18n';
 import { subscribeWriting } from '../data/writings';
-import { subscribeMistakesForWriting, recordReview } from '../data/mistakes';
+import { subscribeMistakesForWriting, subscribeAllMistakes, recordReview } from '../data/mistakes';
 import { isDue } from '../lib/leitner';
 import {
   initSession,
@@ -28,6 +28,10 @@ function byDue(a: Mistake, b: Mistake) {
 
 export default function Review() {
   const { writingId = '' } = useParams();
+  // No text in the URL = a mini review: a few due cards from across all your texts.
+  const mini = !writingId;
+  const [params] = useSearchParams();
+  const miniSize = Math.max(1, Number(params.get('n')) || 3);
   const { user } = useAuth();
   const { t } = useI18n();
 
@@ -42,19 +46,21 @@ export default function Review() {
   const answering = useRef(false);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user || mini) return;
     return subscribeWriting(user.uid, writingId, setWriting);
-  }, [user, writingId]);
+  }, [user, writingId, mini]);
 
   useEffect(() => {
     if (!user) return;
+    if (mini) return subscribeAllMistakes(user.uid, setMistakes);
     return subscribeMistakesForWriting(user.uid, writingId, setMistakes);
-  }, [user, writingId]);
+  }, [user, writingId, mini]);
 
   function build(all: boolean) {
     const list = mistakes ?? [];
     const due = list.filter((m) => isDue(m));
-    const start = (all || due.length === 0 ? [...list] : [...due]).sort(byDue);
+    let start = (all || due.length === 0 ? [...list] : [...due]).sort(byDue);
+    if (mini) start = start.slice(0, miniSize);
     setSession(initSession(start));
     setFlip({ id: null, on: false });
     setMode('flip');

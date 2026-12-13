@@ -13,6 +13,7 @@ export default function NewWriting() {
   const { lang, t } = useI18n();
   const nav = useNavigate();
   const [params] = useSearchParams();
+  const firstName = user?.displayName?.trim().split(/\s+/)[0];
   const attemptOf = params.get('attemptOf') ?? undefined;
 
   // Writing language and mother tongue come from the choice made at login.
@@ -74,7 +75,12 @@ export default function NewWriting() {
   // The title starts as the topic's name; the first line of the text replaces it.
   const title =
     promptChoice === OWN
-      ? ownPrompt.trim().split(/\s+/).slice(0, 6).join(' ').replace(/[.,:;!?]+$/, '')
+      ? ownPrompt
+          .trim()
+          .split(/\s+/)
+          .slice(0, 6)
+          .join(' ')
+          .replace(/[.,:;!?]+$/, '')
       : selectedPrompt
         ? localized(selectedPrompt.title, targetLang)
         : '';
@@ -105,7 +111,11 @@ export default function NewWriting() {
   return (
     <div className="mx-auto flex max-w-md flex-col gap-5 p-5">
       <h2 className="text-lg font-semibold text-slate-700">
-        {attemptOf ? t('new.titleRetry') : t('new.title')}
+        {attemptOf
+          ? t('new.titleRetry')
+          : firstName
+            ? t('new.title', { name: firstName })
+            : t('new.titleAnon')}
       </h2>
 
       <label className="flex flex-col gap-1 text-sm text-slate-600">

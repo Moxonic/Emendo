@@ -1,5 +1,6 @@
 import { doc, onSnapshot, setDoc } from 'firebase/firestore';
 import { db } from '../firebase';
+import { DEFAULT_REMINDER, type Reminder } from '../lib/reminder';
 
 // One small per-user settings doc.
 //
@@ -13,6 +14,7 @@ export interface Prefs {
   uiLang: string | null;
   motherLang: string | null;
   targetLang: string | null;
+  reminder: Reminder | null;
 }
 
 function prefsRef(uid: string) {
@@ -32,6 +34,7 @@ export function subscribePrefs(
       onChange({
         uiLang: data?.uiLang ?? null, motherLang: data?.motherLang ?? null,
         targetLang: data?.targetLang ?? null,
+        reminder: data?.reminder ? { ...DEFAULT_REMINDER, ...data.reminder } : null,
       });
     },
     (err) => {

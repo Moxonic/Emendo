@@ -1,0 +1,12 @@
+{
+  "name": "Emendo",
+  "short_name": "Emendo",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#e7e2d5",
+  "theme_color": "#e7e2d5",
+  "icons": [
+    { "src": "/favicon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/logos/emendo-favicon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
