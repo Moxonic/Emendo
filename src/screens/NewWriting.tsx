@@ -20,8 +20,6 @@ export default function NewWriting() {
   const [motherLang, setMotherLang] = useState(lang);
   const [prefs, setPrefs] = useState<Prefs | null>(null);
   const motherPicked = useRef(false);
-  const titleEdited = useRef(false);
-  const [title, setTitle] = useState('');
   const [promptChoice, setPromptChoice] = useState<string>(OWN);
   const [ownPrompt, setOwnPrompt] = useState('');
   const [busy, setBusy] = useState(false);
@@ -53,8 +51,6 @@ export default function NewWriting() {
       motherPicked.current = true;
       setMotherLang(w.motherLang);
       setTargetLang(w.targetLang);
-      titleEdited.current = true;
-      setTitle(w.title);
       if (w.promptId && getPrompt(w.promptId)) {
         setPromptChoice(w.promptId);
       } else if (w.promptText) {
@@ -75,20 +71,14 @@ export default function NewWriting() {
       : selectedPrompt
         ? localized(selectedPrompt.text, targetLang)
         : '';
-  // The title follows the topic until the writer types their own.
-  const suggestedTitle =
+  // The title starts as the topic's name; the first line of the text replaces it.
+  const title =
     promptChoice === OWN
       ? ownPrompt.trim().split(/\s+/).slice(0, 6).join(' ').replace(/[.,:;!?]+$/, '')
       : selectedPrompt
         ? localized(selectedPrompt.title, targetLang)
         : '';
-  useEffect(() => {
-    if (!titleEdited.current) setTitle(suggestedTitle);
-  }, [suggestedTitle]);
-
-  // Your own task is free-form: the text is optional, so a title is enough to
-  // start. A built-in task always has text, so it only needs the title too.
-  const canStart = Boolean(title.trim()) && (promptChoice === OWN || Boolean(promptText));
+  const canStart = promptChoice === OWN || Boolean(promptText);
 
   async function start() {
     if (!user || !canStart) return;
@@ -97,6 +87,7 @@ export default function NewWriting() {
     try {
       const id = await createWriting(user.uid, {
         title,
+        topic: title,
         targetLang,
         motherLang,
         promptId: promptChoice === OWN ? undefined : promptChoice,
@@ -163,19 +154,6 @@ export default function NewWriting() {
           )}
         </div>
       )}
-
-      <label className="flex flex-col gap-1 text-sm text-slate-600">
-        {t('new.textTitle')}
-        <input
-          value={title}
-          onChange={(e) => {
-            titleEdited.current = true;
-            setTitle(e.target.value);
-          }}
-          placeholder={t('new.textTitlePlaceholder')}
-          className="rounded-none border border-slate-300 bg-white px-3 py-2"
-        />
-      </label>
 
       {error && <p className="text-sm text-red-700">{error}</p>}
 

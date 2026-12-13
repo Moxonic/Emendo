@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { FiTrash2 } from 'react-icons/fi';
+import { FiTrash2, FiEdit2, FiLayers } from 'react-icons/fi';
 import { useAuth } from '../auth/AuthContext';
 import { useI18n, type MsgKey } from '../i18n';
 import { subscribeWritings, deleteWriting } from '../data/writings';
 import type { Writing } from '../types';
 import Spinner from '../components/Spinner';
+import { LevelCircle, FeedbackModal } from '../components/Feedback';
 
 const DATE_LOCALE: Record<string, string> = { nb: 'nb-NO' };
 
@@ -18,7 +19,11 @@ function fmtDate(ms: number, lang: string): string {
       year: 'numeric',
     });
   } catch {
-    return new Date(ms).toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' });
+    return new Date(ms).toLocaleDateString('en', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
   }
 }
 
@@ -35,6 +40,7 @@ export default function TextsList() {
   const [writings, setWritings] = useState<Writing[] | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [feedbackId, setFeedbackId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -81,27 +87,68 @@ export default function TextsList() {
       <h2 className="px-1 text-lg font-semibold text-slate-700">{t('texts.heading')}</h2>
       {writings.map((w) => (
         <div key={w.id} className="border border-slate-200 bg-white p-3">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <p className="truncate font-medium text-slate-700">{w.title}</p>
-              <p className="text-xs text-slate-400">
-                {fmtDate(w.createdAt, lang)} · {statusLabel(w)}
-                {w.status === 'graded' ? ` · ${tp('texts.nMistakes', w.mistakeCount)}` : ''}
+          <div className="flex items-center gap-3">
+            {w.status === 'graded' && w.grade?.cefr ? (
+              <LevelCircle grade={w.grade} size="sm" onClick={() => setFeedbackId(w.id)} />
+            ) : (
+              <Link
+                to={w.status === 'grading' ? `/results/${w.id}` : `/write/${w.id}`}
+                title={statusLabel(w)}
+                aria-label={statusLabel(w)}
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-dashed border-slate-300 text-lg text-slate-400"
+              >
+                ?
+              </Link>
+            )}
+
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-medium text-slate-800">{w.title}</p>
+              <p className="truncate text-xs text-slate-400">
+                {fmtDate(w.createdAt, lang)}
+                {w.status !== 'graded' ? ` · ${statusLabel(w)}` : ''}
                 {w.attemptOf ? ` · ${t('texts.newAttempt')}` : ''}
               </p>
             </div>
-            <button
-              onClick={() => setConfirmId((id) => (id === w.id ? null : w.id))}
-              title={t('texts.delete')}
-              aria-label={t('texts.delete')}
-              className="shrink-0 rounded-none p-1.5 text-slate-400 transition hover:bg-red-50 hover:text-red-600"
-            >
-              <FiTrash2 className="h-4 w-4" />
-            </button>
+
+            {confirmId !== w.id && (
+              <div className="flex shrink-0 items-center gap-1.5">
+                {w.status === 'graded' && w.mistakeCount > 0 && (
+                  <Link
+                    to={`/review/${w.id}`}
+                    title={`${t('texts.reviewMistakes')} · ${tp('texts.nMistakes', w.mistakeCount)}`}
+                    aria-label={t('texts.reviewMistakes')}
+                    className="relative flex h-9 w-9 items-center justify-center rounded-full bg-slate-800 text-white hover:bg-slate-700"
+                  >
+                    <FiLayers className="h-4 w-4" />
+                    <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-500 px-1 text-[10px] font-semibold leading-none text-white">
+                      {w.mistakeCount}
+                    </span>
+                  </Link>
+                )}
+                {w.status !== 'grading' && (
+                  <Link
+                    to={`/write/${w.id}`}
+                    title={t('texts.keepWriting')}
+                    aria-label={t('texts.keepWriting')}
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 text-slate-600 hover:bg-slate-100"
+                  >
+                    <FiEdit2 className="h-4 w-4" />
+                  </Link>
+                )}
+                <button
+                  onClick={() => setConfirmId(w.id)}
+                  title={t('texts.delete')}
+                  aria-label={t('texts.delete')}
+                  className="flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition hover:bg-red-50 hover:text-red-600"
+                >
+                  <FiTrash2 className="h-4 w-4" />
+                </button>
+              </div>
+            )}
           </div>
 
-          {confirmId === w.id ? (
-            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+          {confirmId === w.id && (
+            <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 text-xs">
               <span className="text-slate-600">{t('texts.deleteConfirm')}</span>
               <button
                 onClick={() => onDelete(w.id)}
@@ -117,44 +164,16 @@ export default function TextsList() {
                 {t('common.cancel')}
               </button>
             </div>
-          ) : (
-            <div className="mt-2 flex flex-wrap gap-2 text-xs">
-              {w.status === 'graded' && (
-                <Link
-                  to={`/results/${w.id}`}
-                  className="rounded-none bg-slate-100 px-3 py-1 text-slate-600 hover:bg-slate-200"
-                >
-                  {t('texts.seeFeedback')}
-                </Link>
-              )}
-              {w.status === 'graded' && w.mistakeCount > 0 && (
-                <Link
-                  to={`/review/${w.id}`}
-                  className="rounded-none bg-slate-800 px-3 py-1 text-white hover:bg-slate-700"
-                >
-                  {t('texts.reviewMistakes')}
-                </Link>
-              )}
-              {w.status !== 'grading' && (
-                <Link
-                  to={`/write/${w.id}`}
-                  className="rounded-none bg-slate-800 px-3 py-1 text-white hover:bg-slate-700"
-                >
-                  {t('texts.keepWriting')}
-                </Link>
-              )}
-              {w.status === 'grading' && (
-                <Link
-                  to={`/results/${w.id}`}
-                  className="rounded-none bg-slate-100 px-3 py-1 text-slate-600"
-                >
-                  {t('texts.follow')}
-                </Link>
-              )}
-            </div>
           )}
         </div>
       ))}
+
+      {(() => {
+        const fb = writings.find((w) => w.id === feedbackId);
+        return fb?.grade ? (
+          <FeedbackModal grade={fb.grade} onClose={() => setFeedbackId(null)} />
+        ) : null;
+      })()}
     </div>
   );
 }

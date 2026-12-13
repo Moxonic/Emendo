@@ -39,7 +39,7 @@ export function useI18n(): I18nValue {
   return useContext(I18nContext);
 }
 
-/** Shorthand: const t = useT(); t('home.heading'). */
+/** Shorthand: const t = useT(); t('common.back'). */
 export function useT() {
   return useContext(I18nContext).t;
 }

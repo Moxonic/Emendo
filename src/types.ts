@@ -35,6 +35,8 @@ export interface GradeResult extends Grade {
 export interface Writing {
   id: string;
   title: string;
+  /** The topic's name, fixed at creation; the title follows the text's first line. */
+  topic?: string;
   targetLang: string; // 'nb'
   motherLang: string; // 'en', 'de', ...
   promptId?: string;

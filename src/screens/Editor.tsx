@@ -27,6 +27,7 @@ export default function Editor() {
   const [saved, setSaved] = useState<'saved' | 'saving' | null>(null);
   const seeded = useRef(false);
   const timer = useRef<number>();
+  const bodyRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -101,12 +102,17 @@ export default function Editor() {
   const words = countWords(text);
   const range = prompt?.words;
   const enough = words >= 20;
+  // The first line is the heading (and the title); the rest is the body.
+  const nl = text.indexOf('\n');
+  const hasBody = nl >= 0;
+  const heading = hasBody ? text.slice(0, nl) : text;
+  const body = hasBody ? text.slice(nl + 1) : '';
 
   return (
     <div className="flex h-full flex-col">
       <div className="border-b border-slate-200 bg-white px-4 py-3">
         <div className="flex items-center justify-between">
-          <h2 className="truncate text-base font-semibold text-slate-700">{writing.title}</h2>
+          <h2 className="truncate text-base font-semibold text-slate-700">{writing.topic || writing.title}</h2>
           {hasPrompt && (
             <button
               onClick={() => setShowPrompt((v) => !v)}
@@ -121,13 +127,31 @@ export default function Editor() {
         )}
       </div>
 
-      <textarea
-        value={text}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={t('editor.placeholder')}
-        className="min-h-0 flex-1 resize-none bg-white p-4 text-[15px] leading-relaxed text-slate-800 outline-none"
-        autoFocus
-      />
+      <div className="flex min-h-0 flex-1 flex-col bg-white">
+        <input
+          value={heading}
+          onChange={(e) =>
+            onChange(e.target.value.replace(/\n/g, ' ') + (hasBody ? '\n' + body : ''))
+          }
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter') return;
+            e.preventDefault();
+            if (!hasBody) onChange(heading + '\n');
+            bodyRef.current?.focus();
+          }}
+          placeholder={t('editor.headingPlaceholder')}
+          className="border-b border-slate-100 px-4 pb-2 pt-4 text-xl font-semibold text-slate-800 outline-none placeholder:font-normal"
+          autoFocus={!text}
+        />
+        <textarea
+          ref={bodyRef}
+          value={body}
+          onChange={(e) => onChange(heading + '\n' + e.target.value)}
+          placeholder={t('editor.placeholder')}
+          className="min-h-0 flex-1 resize-none p-4 text-[15px] leading-relaxed text-slate-800 outline-none"
+          autoFocus={Boolean(text)}
+        />
+      </div>
 
       <div className="flex items-center justify-between gap-3 border-t border-slate-200 bg-white px-4 py-3">
         <span className="text-xs text-slate-400">

@@ -9,7 +9,6 @@ import Login from './components/Login';
 import PickLang from './components/PickLang';
 import LangGate from './components/LangGate';
 import Spinner from './components/Spinner';
-import Home from './screens/Home';
 import NewWriting from './screens/NewWriting';
 import Editor from './screens/Editor';
 import Results from './screens/Results';
@@ -123,7 +122,7 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route element={<Shell />}>
-            <Route path="/" element={<Home />} />
+            <Route path="/" element={<Navigate to="/new" replace />} />
             <Route path="/new" element={<NewWriting />} />
             <Route path="/write/:id" element={<Editor />} />
             <Route path="/results/:id" element={<Results />} />

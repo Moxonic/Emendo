@@ -1,20 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { FiX } from 'react-icons/fi';
 import { useAuth } from '../auth/AuthContext';
-import { useI18n, tEn, type MsgKey } from '../i18n';
+import { useI18n, tEn } from '../i18n';
 import { subscribeWriting, retryGrading, markWritingError } from '../data/writings';
 import type { Writing } from '../types';
 import Spinner from '../components/Spinner';
 import NikolhausLoader from '../components/NikolhausLoader';
 import DiffText from '../components/DiffText';
-
-const CAT_KEYS: Record<string, MsgKey> = {
-  content: 'results.cat.content',
-  grammar: 'results.cat.grammar',
-  vocabulary: 'results.cat.vocabulary',
-  spelling: 'results.cat.spelling',
-};
+import { LevelCircle, FeedbackModal } from '../components/Feedback';
 
 export default function Results() {
   const { id = '' } = useParams();
@@ -51,13 +44,6 @@ export default function Results() {
       window.clearTimeout(hardId);
     };
   }, [writing?.status, user, id, t]);
-
-  useEffect(() => {
-    if (!levelOpen) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setLevelOpen(false);
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [levelOpen]);
 
   async function doRetry() {
     if (!user) return;
@@ -149,11 +135,6 @@ export default function Results() {
   }
 
   const g = writing.grade;
-  // "B2" fits a circle; "Rett under B2" doesn't, so the circle gets the level code
-  // and any extra wording goes in a caption under it.
-  const level = g.cefr.match(/[ABC][12]/)?.[0];
-  const levelNote = level && g.cefr.trim() !== level ? g.cefr : null;
-
   return (
     <div className="mx-auto flex max-w-md flex-col gap-6 p-5">
       <header className="flex items-start justify-between gap-4">
@@ -161,34 +142,7 @@ export default function Results() {
           <h2 className="text-lg font-semibold text-slate-800">{writing.title}</h2>
           <p className="text-xs text-slate-400">{t('results.subtitle')}</p>
         </div>
-        <button
-          onClick={() => setLevelOpen(true)}
-          title={t('results.estimatedLevel')}
-          aria-label={t('results.estimatedLevel')}
-          aria-haspopup="dialog"
-          className="flex shrink-0 flex-col items-center gap-1"
-        >
-          <div className="relative">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-emerald-600 bg-emerald-500 transition hover:bg-emerald-600">
-              <span
-                className={`font-semibold text-white ${level ? 'text-xl' : 'px-1 text-center text-xs leading-tight'}`}
-              >
-                {level ?? g.cefr}
-              </span>
-            </div>
-            <span
-              aria-hidden="true"
-              className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full border border-slate-300 bg-white font-serif text-xs italic font-semibold leading-none text-slate-600"
-            >
-              i
-            </span>
-          </div>
-          {levelNote && (
-            <span className="max-w-[5rem] text-center text-[10px] leading-tight text-slate-400">
-              {levelNote}
-            </span>
-          )}
-        </button>
+        <LevelCircle grade={g} onClick={() => setLevelOpen(true)} />
       </header>
 
       <section className="border border-slate-200 bg-white p-4">
@@ -245,67 +199,7 @@ export default function Results() {
         </button>
       </div>
 
-      {levelOpen && (
-        <div
-          className="fixed inset-0 z-40 flex items-center justify-center bg-slate-900/40 p-5"
-          onClick={() => setLevelOpen(false)}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={t('results.estimatedLevel')}
-            onClick={(e) => e.stopPropagation()}
-            className="max-h-full w-full max-w-sm overflow-y-auto border border-slate-200 bg-white"
-          >
-            <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-              <div>
-                <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-400">
-                  {t('results.estimatedLevel')}
-                </p>
-                <p className="text-lg font-semibold text-slate-800">{g.cefr}</p>
-              </div>
-              <button
-                onClick={() => setLevelOpen(false)}
-                aria-label={t('common.done')}
-                title={t('common.done')}
-                className="p-1.5 text-slate-500 hover:bg-slate-100"
-              >
-                <FiX className="h-5 w-5" />
-              </button>
-            </div>
-            <div>
-              {(Object.keys(CAT_KEYS) as (keyof typeof g.categories)[]).map((k) => (
-                <div
-                  key={k}
-                  className="border-b border-slate-100 px-4 py-3 text-sm last:border-b-0"
-                >
-                  <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-400">
-                    {t(CAT_KEYS[k])}
-                  </p>
-                  <p className="mt-0.5 text-slate-700">{g.categories[k]}</p>
-                </div>
-              ))}
-            </div>
-            <div className="m-4 border-l-2 border-emerald-400 px-4 py-3">
-              <p className="mb-1 text-sm font-semibold text-slate-800">{t('results.didWell')}</p>
-              <ul className="list-disc pl-5 text-sm text-slate-600">
-                {g.positives.map((p, i) => (
-                  <li key={i}>{p}</li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="m-4 border-l-2 border-amber-400 px-4 py-3">
-              <p className="mb-1 text-sm font-semibold text-slate-800">{t('results.checkThis')}</p>
-              <ul className="list-disc pl-5 text-sm text-slate-600">
-                {g.improve.map((p, i) => (
-                  <li key={i}>{p}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </div>
-      )}
+      {levelOpen && <FeedbackModal grade={g} onClose={() => setLevelOpen(false)} />}
     </div>
   );
 }

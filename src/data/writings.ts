@@ -27,6 +27,7 @@ function mistakesCol(uid: string) {
 
 export interface NewWritingInput {
   title: string;
+  topic?: string;
   targetLang: string;
   motherLang: string;
   promptId?: string;
@@ -38,6 +39,7 @@ export async function createWriting(uid: string, input: NewWritingInput): Promis
   const now = Date.now();
   const ref = await addDoc(writingsCol(uid), {
     title: input.title.trim() || 'Untitled',
+    topic: input.topic?.trim() || input.title.trim() || 'Untitled',
     targetLang: input.targetLang,
     motherLang: input.motherLang,
     promptId: input.promptId ?? null,
@@ -57,6 +59,7 @@ function toWriting(id: string, data: Record<string, unknown>): Writing {
   return {
     id,
     title: (data.title as string) ?? '',
+    topic: (data.topic as string) ?? undefined,
     targetLang: (data.targetLang as string) ?? 'nb',
     motherLang: (data.motherLang as string) ?? 'en',
     promptId: (data.promptId as string) ?? undefined,
@@ -111,8 +114,19 @@ export async function getWriting(uid: string, id: string): Promise<Writing | nul
   return snap.exists() ? toWriting(snap.id, snap.data()) : null;
 }
 
+/** The first non-empty line of a text is its heading, and becomes the title. */
+export function titleFromText(text: string): string {
+  const line = text.split('\n').find((l) => l.trim()) ?? '';
+  return line.trim().slice(0, 80);
+}
+
 export async function saveDraft(uid: string, id: string, draft: string): Promise<void> {
-  await updateDoc(writingRef(uid, id), { draft, updatedAt: Date.now() });
+  const title = titleFromText(draft);
+  await updateDoc(writingRef(uid, id), {
+    draft,
+    ...(title ? { title } : {}),
+    updatedAt: Date.now(),
+  });
 }
 
 /**
@@ -126,9 +140,11 @@ export async function submitForGrading(
   idToken: string,
 ): Promise<void> {
   const now = Date.now();
+  const title = titleFromText(text);
   await updateDoc(writingRef(uid, id), {
     text,
     draft: text,
+    ...(title ? { title } : {}),
     status: 'grading',
     errorMessage: null,
     submittedAt: now,
