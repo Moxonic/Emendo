@@ -105,9 +105,12 @@ export default function ReminderMenu() {
         onClick={() => setOpen((v) => !v)}
         title={t('reminder.title')}
         aria-label={t('reminder.title')}
-        className={`rounded-none p-1.5 hover:bg-slate-100 ${rem.enabled ? 'text-slate-800' : 'text-slate-500'}`}
+        className="relative rounded-none p-1.5 text-slate-500 hover:bg-slate-100"
       >
         <FiClock className="h-5 w-5" />
+        {rem.enabled && (
+          <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-emerald-600" />
+        )}
       </button>
 
       {open && (
