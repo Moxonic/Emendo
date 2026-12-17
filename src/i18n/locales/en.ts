@@ -39,7 +39,7 @@ const en: Record<MsgKey, string> = {
   'reminder.time': 'Time',
   'reminder.days': 'Days',
   'reminder.cards': 'Mini review: cards each time',
-  'reminder.note': 'Reminders are sent to this device as push notifications, on the hour.',
+  'reminder.note': 'Reminders are emailed to your Google address, on the hour, when cards are due.',
   'reminder.enableHere': 'Enable on this device',
   'reminder.unsupported': 'This browser can’t receive push notifications.',
   'reminder.installHint': 'On iPhone: tap Share, then “Add to Home Screen”, and open Emendo from there.',

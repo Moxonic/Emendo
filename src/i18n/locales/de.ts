@@ -42,7 +42,7 @@ const de: Partial<Record<MsgKey, string>> = {
   'reminder.time': 'Uhrzeit',
   'reminder.days': 'Tage',
   'reminder.cards': 'Mini-Wiederholung: Karten pro Mal',
-  'reminder.note': 'Erinnerungen werden als Push-Benachrichtigung auf dieses Gerät gesendet, zur vollen Stunde.',
+  'reminder.note': 'Erinnerungen kommen per E-Mail an deine Google-Adresse, zur vollen Stunde, wenn Karten fällig sind.',
   'reminder.enableHere': 'Auf diesem Gerät aktivieren',
   'reminder.unsupported': 'Dieser Browser kann keine Push-Benachrichtigungen empfangen.',
   'reminder.installHint': 'Auf dem iPhone: Tippe auf Teilen, dann „Zum Home-Bildschirm“, und öffne Emendo von dort.',

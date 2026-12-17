@@ -40,7 +40,7 @@ const es: Partial<Record<MsgKey, string>> = {
   'reminder.time': 'Hora',
   'reminder.days': 'Días',
   'reminder.cards': 'Minirrepaso: tarjetas cada vez',
-  'reminder.note': 'Los recordatorios se envían a este dispositivo como notificaciones push, en punto.',
+  'reminder.note': 'Los recordatorios se envían por correo a tu dirección de Google, en punto, cuando hay tarjetas pendientes.',
   'reminder.enableHere': 'Activar en este dispositivo',
   'reminder.unsupported': 'Este navegador no puede recibir notificaciones push.',
   'reminder.installHint': 'En iPhone: toca Compartir, luego «Añadir a pantalla de inicio», y abre Emendo desde ahí.',

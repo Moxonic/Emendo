@@ -1,4 +1,4 @@
-# Hourly push reminders, run here instead of on Netlify (so the free Netlify plan is untouched).
+# Hourly email reminders, run here instead of on Netlify (so the free Netlify plan is untouched).
 name: Send reminders
 on:
   schedule:
@@ -19,6 +19,6 @@ jobs:
       - run: node scripts/send-reminders.mjs
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
-          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          SENDER_EMAIL: ${{ secrets.SENDER_EMAIL }}
           APP_URL: ${{ secrets.APP_URL }}

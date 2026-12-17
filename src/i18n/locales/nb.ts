@@ -41,7 +41,7 @@ const nb = {
   'reminder.time': 'Tidspunkt',
   'reminder.days': 'Dager',
   'reminder.cards': 'Minirepetisjon: kort hver gang',
-  'reminder.note': 'Påminnelser sendes til denne enheten som push-varsler, på hel time.',
+  'reminder.note': 'Påminnelser sendes på e-post til Google-adressen din, på hel time, når kort skal repeteres.',
   'reminder.enableHere': 'Slå på på denne enheten',
   'reminder.unsupported': 'Denne nettleseren kan ikke motta push-varsler.',
   'reminder.installHint': 'På iPhone: trykk Del, deretter «Legg til på Hjem-skjerm», og åpne Emendo derfra.',
