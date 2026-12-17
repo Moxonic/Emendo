@@ -11,6 +11,15 @@ export default {
       fontFamily: {
         sans: ['"Noto Sans"', '"Noto Sans JP"', 'system-ui', 'sans-serif'],
       },
+      keyframes: {
+        'fade-up': {
+          from: { opacity: '0', transform: 'translateY(4px)' },
+          to: { opacity: '1', transform: 'translateY(0)' },
+        },
+      },
+      animation: {
+        'fade-up': 'fade-up 250ms ease-out',
+      },
       borderRadius: {
         none: '0px',
         sm: '1px',

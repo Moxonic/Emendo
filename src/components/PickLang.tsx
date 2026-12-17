@@ -41,9 +41,11 @@ export default function PickLang({
 
       <Wordmark className="text-2xl font-medium uppercase tracking-[0.32em] text-slate-800" />
 
-      <div className="flex flex-col items-center gap-8">
+      <div className="flex flex-col items-center gap-10">
         <h1 className="max-w-xs text-xl font-medium text-slate-700">{t(question)}</h1>
-        <div className="flex flex-col items-stretch gap-3">
+
+        {/* The chosen flag grows, the rest shrink; sizes animate between picks. */}
+        <div className="flex items-center justify-center gap-3">
           {options.map((l) => {
             const active = l.code === sel;
             return (
@@ -51,19 +53,24 @@ export default function PickLang({
                 key={l.code}
                 onClick={() => setSel(l.code)}
                 aria-pressed={active}
+                aria-label={l.english}
                 title={l.english}
-                className={`flex w-64 items-center gap-5 border px-5 py-3 text-left transition active:scale-[0.99] ${
+                className={`shrink-0 overflow-hidden shadow-md outline-none transition-all duration-300 ease-out focus-visible:ring-2 focus-visible:ring-slate-800 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50 motion-reduce:transition-none ${
                   active
-                    ? 'border-slate-800 bg-white'
-                    : 'border-slate-200 bg-transparent opacity-60 hover:opacity-100'
+                    ? 'h-[75px] w-[112px] opacity-100'
+                    : 'h-8 w-12 opacity-50 hover:opacity-100'
                 }`}
               >
-                <Flag code={l.code} className="h-[54px] w-[80px] shrink-0 ring-1 ring-slate-300" />
-                <span className="text-xl text-slate-700">{l.native.replace(/ \(.*\)/, '')}</span>
+                <Flag code={l.code} className="h-full w-full" />
               </button>
             );
           })}
         </div>
+
+        <p key={sel} className="animate-fade-up text-2xl font-medium text-slate-800">
+          {options.find((l) => l.code === sel)?.native.replace(/ \(.*\)/, '')}
+        </p>
+
         <button
           onClick={() => onPick(sel)}
           className="w-64 rounded-none bg-slate-800 px-6 py-3 font-medium tracking-wide text-white transition active:scale-[0.99] hover:bg-slate-700"

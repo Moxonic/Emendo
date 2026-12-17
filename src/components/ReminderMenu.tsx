@@ -10,7 +10,7 @@ import {
   needsHomeScreenInstall,
   pushSupported,
 } from '../data/push';
-import { CARD_OPTIONS, DEFAULT_REMINDER, localTz, type Reminder } from '../lib/reminder';
+import { DEFAULT_REMINDER, localTz, type Reminder } from '../lib/reminder';
 
 /** Clock button in the header with a popup for setting learning reminders. */
 export default function ReminderMenu() {
@@ -46,7 +46,14 @@ export default function ReminderMenu() {
   }, [open]);
 
   function update(patch: Partial<Reminder>) {
-    const next = { ...rem, ...patch, tz: localTz() };
+    // One simple daily reminder: every day, 3 cards.
+    const next = {
+      ...rem,
+      ...patch,
+      days: DEFAULT_REMINDER.days,
+      cards: DEFAULT_REMINDER.cards,
+      tz: localTz(),
+    };
     setRem(next);
     if (user) savePrefs(user.uid, { reminder: next }).catch((e) => console.error(e));
   }
@@ -91,9 +98,6 @@ export default function ReminderMenu() {
     new Intl.DateTimeFormat(lang, { hour: 'numeric', minute: '2-digit' }).format(
       new Date(2024, 0, 1, h, 0),
     );
-  // 2024-01-01 was a Monday.
-  const dayName = (d: number) =>
-    new Intl.DateTimeFormat(lang, { weekday: 'short' }).format(new Date(2024, 0, 1 + d));
 
   return (
     <div className="relative" ref={ref}>
@@ -116,7 +120,7 @@ export default function ReminderMenu() {
           </label>
 
           <div className={rem.enabled ? '' : 'pointer-events-none opacity-40'}>
-            <label className="mb-3 flex items-center justify-between text-sm text-slate-600">
+            <label className="flex items-center justify-between text-sm text-slate-600">
               {t('reminder.time')}
               <select
                 value={hour}
@@ -131,40 +135,6 @@ export default function ReminderMenu() {
               </select>
             </label>
 
-            <p className="mb-1 text-sm text-slate-600">{t('reminder.days')}</p>
-            <div className="mb-3 flex gap-1">
-              {[0, 1, 2, 3, 4, 5, 6].map((d) => {
-                const on = rem.days.includes(d);
-                return (
-                  <button
-                    key={d}
-                    onClick={() =>
-                      update({
-                        days: on ? rem.days.filter((x) => x !== d) : [...rem.days, d].sort(),
-                      })
-                    }
-                    aria-pressed={on}
-                    className={`flex-1 py-1.5 text-xs ${on ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-500'}`}
-                  >
-                    {dayName(d).slice(0, 2)}
-                  </button>
-                );
-              })}
-            </div>
-
-            <p className="mb-1 text-sm text-slate-600">{t('reminder.cards')}</p>
-            <div className="flex gap-1">
-              {CARD_OPTIONS.map((n) => (
-                <button
-                  key={n}
-                  onClick={() => update({ cards: n })}
-                  aria-pressed={rem.cards === n}
-                  className={`flex-1 py-1.5 text-sm ${rem.cards === n ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-500'}`}
-                >
-                  {n}
-                </button>
-              ))}
-            </div>
           </div>
 
           {rem.enabled && !deviceOn && (

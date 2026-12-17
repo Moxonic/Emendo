@@ -22,6 +22,12 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+/* Netlify's free-tier badge, shown at one third of its size, still visible and linked. */
+#nl-badge-frame {
+  transform: scale(0.333);
+  transform-origin: bottom right;
+}
+
 textarea,
 input,
 button,
