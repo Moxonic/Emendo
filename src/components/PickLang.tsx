@@ -55,7 +55,7 @@ export default function PickLang({
                 aria-pressed={active}
                 aria-label={l.english}
                 title={l.english}
-                className={`shrink-0 overflow-hidden shadow-md outline-none transition-all duration-300 ease-out focus-visible:ring-2 focus-visible:ring-slate-800 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50 motion-reduce:transition-none ${
+                className={`shrink-0 overflow-hidden rounded-[10px] shadow-md outline-none transition-all duration-300 ease-out focus-visible:ring-2 focus-visible:ring-slate-800 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50 motion-reduce:transition-none ${
                   active
                     ? 'h-[75px] w-[112px] opacity-100'
                     : 'h-8 w-12 opacity-50 hover:opacity-100'
@@ -73,7 +73,7 @@ export default function PickLang({
 
         <button
           onClick={() => onPick(sel)}
-          className="w-64 rounded-none bg-slate-800 px-6 py-3 font-medium tracking-wide text-white transition active:scale-[0.99] hover:bg-slate-700"
+          className="w-64 rounded-full bg-emerald-600 px-6 py-3.5 font-medium tracking-wide text-white shadow-md transition active:scale-[0.97] hover:bg-emerald-700"
         >
           {t('langGate.save')}
         </button>

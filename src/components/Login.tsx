@@ -32,11 +32,9 @@ export default function Login({ onBack }: { onBack: () => void }) {
         onClick={signInWithGoogle}
         disabled={!configured}
         title={t('login.googleTitle')}
-        className="flex w-64 items-center justify-center gap-3 rounded-none bg-slate-800 px-6 py-3 font-medium tracking-wide text-white transition active:scale-[0.99] hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex w-64 items-center justify-center gap-3 rounded-full bg-white px-6 py-3.5 font-medium text-slate-700 shadow-md transition active:scale-[0.97] hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
       >
-        <span className="flex h-6 w-6 items-center justify-center bg-white">
-          <FcGoogle className="h-4 w-4" />
-        </span>
+        <FcGoogle className="h-5 w-5" />
         {t('login.google')}
       </button>
 
