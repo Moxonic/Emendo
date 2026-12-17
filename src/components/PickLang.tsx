@@ -45,7 +45,7 @@ export default function PickLang({
         <h1 className="max-w-xs text-xl font-medium text-slate-700">{t(question)}</h1>
 
         {/* The chosen flag grows, the rest shrink; sizes animate between picks. */}
-        <div className="flex items-center justify-center gap-3">
+        <div className="flex h-[75px] items-center justify-center gap-3">
           {options.map((l) => {
             const active = l.code === sel;
             return (
@@ -67,7 +67,7 @@ export default function PickLang({
           })}
         </div>
 
-        <p key={sel} className="animate-fade-up text-2xl font-medium text-slate-800">
+        <p key={sel} className="h-8 animate-fade-up text-2xl font-medium leading-8 text-slate-800">
           {options.find((l) => l.code === sel)?.native.replace(/ \(.*\)/, '')}
         </p>
 
