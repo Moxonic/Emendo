@@ -1,9 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { FiClock } from 'react-icons/fi';
 import { useAuth } from '../auth/AuthContext';
-import { useI18n } from '../i18n';
+import { useI18n, type MsgKey } from '../i18n';
 import { subscribePrefs, savePrefs } from '../data/prefs';
 import { DEFAULT_REMINDER, localTz, type Reminder } from '../lib/reminder';
+
+// How often reminders go out; days are 0 = Monday … 6 = Sunday.
+const FREQUENCIES: { key: MsgKey; days: number[] }[] = [
+  { key: 'reminder.freq.daily', days: [0, 1, 2, 3, 4, 5, 6] },
+  { key: 'reminder.freq.weekdays', days: [0, 1, 2, 3, 4] },
+  { key: 'reminder.freq.mwf', days: [0, 2, 4] },
+  { key: 'reminder.freq.weekly', days: [0] },
+];
 
 /** Clock button in the header with a popup for setting learning reminders. */
 export default function ReminderMenu() {
@@ -33,14 +41,8 @@ export default function ReminderMenu() {
   }, [open]);
 
   function update(patch: Partial<Reminder>) {
-    // One simple daily reminder: every day, 3 cards.
-    const next = {
-      ...rem,
-      ...patch,
-      days: DEFAULT_REMINDER.days,
-      cards: DEFAULT_REMINDER.cards,
-      tz: localTz(),
-    };
+    // Always 3 cards per reminder; you choose the time and how often.
+    const next = { ...rem, ...patch, cards: DEFAULT_REMINDER.cards, tz: localTz() };
     setRem(next);
     if (user) savePrefs(user.uid, { reminder: next }).catch((e) => console.error(e));
   }
@@ -77,6 +79,27 @@ export default function ReminderMenu() {
           </label>
 
           <div className={rem.enabled ? '' : 'pointer-events-none opacity-40'}>
+            <p className="mb-1 text-sm text-slate-600">{t('reminder.days')}</p>
+            <div className="mb-3 grid grid-cols-2 gap-1.5">
+              {FREQUENCIES.map((f) => {
+                const on = f.days.join() === rem.days.join();
+                return (
+                  <button
+                    key={f.key}
+                    onClick={() => update({ days: f.days })}
+                    aria-pressed={on}
+                    className={`rounded-full px-2 py-1.5 text-xs transition ${
+                      on
+                        ? 'bg-emerald-600 text-white'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    {t(f.key)}
+                  </button>
+                );
+              })}
+            </div>
+
             <label className="flex items-center justify-between text-sm text-slate-600">
               {t('reminder.time')}
               <select
